@@ -271,7 +271,8 @@ fn defaults() -> AppDefaults {
     }
 }
 
-/// PhotoCraft's size overrides: Photoshop's panel dock width, and 12-point Label and Mono text in the compact density.
+/// PhotoCraft's size overrides: Photoshop's panel dock width, a roomier dialog margin (twice the panel padding, so
+/// short questions such as "Unsaved changes" do not look cramped), and 12-point Label and Mono text in the compact density.
 const SIZES: &[u8] = include_bytes!("sizes.json");
 
 /// The size overrides, parsed once: the root keeps one `Arc` so the runtime's token and hit-size caches, which key on
@@ -404,6 +405,8 @@ impl Framework {
             .density(suite_size(session.prefs().interface.density));
         // Read each frame, so a preference change shows at once.
         root.canvas_pattern = session.prefs().interface.show_canvas_dots;
+        // Framework tooltips do not consult the egui style delay used by legacy controls.
+        root.tooltips = session.prefs().interface.show_tooltips && session.prefs().tools.show_tooltips;
         root.values.set(craft::ui::canvas::ShowReadouts(session.prefs().tools.show_transformation_values));
         // Length fields read the Point/Pica size from the root; each passes its document's pixels
         // per inch in its own `LengthUnits`.
