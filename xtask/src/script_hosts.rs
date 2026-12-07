@@ -31,11 +31,18 @@ pub struct Allowed {
     pub reason: &'static str,
 }
 
-pub const ALLOWLIST: &[Allowed] = &[Allowed {
-    file: "apps/photocraft/src/monitor_profile.rs",
-    what: "osascript",
-    reason: "macOS display profiles through AppKit by AppleScriptObjC, until craft-appkit offers the call; endpoint protection flags it (#12980)",
-}];
+pub const ALLOWLIST: &[Allowed] = &[
+    Allowed {
+        file: "apps/photocraft/src/monitor_profile.rs",
+        what: "osascript",
+        reason: "macOS display profiles through AppKit by AppleScriptObjC, until craft-appkit offers the call; endpoint protection flags it (#12980)",
+    },
+    Allowed {
+        file: "crates/ui-egui/src/assistant.rs",
+        what: "powershell",
+        reason: "the assistant pane's Install button runs the provider's own installer script in a visible window the user opened; not an OS call",
+    },
+];
 
 /// Whether `c` continues an identifier, so a host name next to it is part of a longer word.
 fn word(c: Option<char>) -> bool {
