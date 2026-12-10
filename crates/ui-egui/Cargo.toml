@@ -66,7 +66,8 @@ web-time = { workspace = true }
 ureq = { version = "3.4", default-features = false, features = ["rustls-no-provider", "_ring", "gzip", "platform-verifier"] }
 # `FilePanels::pump_with`: rfd's folder picker and file paths exist on native only. Agents in the
 # open window (`craft::automation::agents`: the link, the launcher's switch, the Agents page) too.
-craft = { workspace = true, features = ["dialogs", "update", "automation-agents"] }
+# RAW Develop's Done moves raws marked for deletion to the system's trash (`platform-trash`).
+craft = { workspace = true, features = ["dialogs", "update", "automation-agents", "platform-trash"] }
 rayon = { workspace = true }
 # Safe native UI-language APIs (Windows/macOS); no subprocess or web dependency.
 sys-locale = "=0.3.2"
