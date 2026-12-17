@@ -16,7 +16,7 @@ suite = ["craft/suite"]
 [dependencies]
 # The synced cloud folder every Craft app shares (crates/craft-sync): iCloud Drive and the others.
 craft-sync = { path = "../craft-sync" }
-chrono = { workspace = true }
+chrono = { workspace = true, features = ["clock"] }
 craft-print = { workspace = true }
 craft-xml = { workspace = true }
 craft = { workspace = true, features = ["ui", "layers", "color-ui", "draw", "imaging", "window", "keymap", "automation", "theme-store", "print", "menu", "timeline", "text", "text-font-picker", "font-catalog", "font-manager", "quit", "cms", "tracked-serde"] }
