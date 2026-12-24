@@ -316,7 +316,13 @@ pub(super) fn encode_with_interrupt(doc: &Document, path: &str, save: impl Into<
     if let Some(on) = save.jpeg_chroma_subsampling {
         opts.encode.jpeg_chroma_subsampling = on;
     }
-    photocraft_io::export_with(doc, path, &opts, ctl).map(|r| (r.bytes, r.warnings)).map_err(|e| match e {
+    // Adjustments Photoshop has no smart filter for go into the PSD as clipped adjustment layers.
+    let moved = if super::psd_adjustments::is_psd_path(path) { super::psd_adjustments::with_clipped_adjustments(doc) } else { None };
+    let (doc, notes) = match &moved {
+        Some((copy, notes)) => (copy, notes.clone()),
+        None => (doc, Vec::new()),
+    };
+    photocraft_io::export_with(doc, path, &opts, ctl).map(|r| (r.bytes, notes.into_iter().chain(r.warnings).collect())).map_err(|e| match e {
         photocraft_io::IoError::Cancelled => EngineError::Cancelled,
         error => EngineError::Other(format!("{path}: {error}")),
     })

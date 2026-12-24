@@ -28,6 +28,7 @@ mod open_as_smart_object;
 mod paths;
 mod place_steps;
 mod processing;
+mod psd_adjustments;
 mod raw_open;
 mod raw_save_images;
 mod save;
@@ -498,6 +499,10 @@ pub fn specs() -> Vec<CommandSpec> {
         spec!("view.clearCanvasGuides", "Clear Canvas Guides", &["View"], None, "{}", has_doc, |s, _| clear_canvas_guides(s)),
     ]
 }
+
+#[cfg(test)]
+#[path = "file_cmds/psd_adjustments_tests.rs"]
+mod psd_adjustments_tests;
 
 #[cfg(test)]
 #[path = "file_cmds/load_dicom_files_tests.rs"]
