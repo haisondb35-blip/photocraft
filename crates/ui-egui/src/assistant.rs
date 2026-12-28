@@ -312,6 +312,8 @@ pub struct Assistant {
     /// Whether the answer in progress has said or done anything.
     answered: bool,
     pub input: String,
+    /// The message box, once drawn: while it has the keyboard, the window's shortcuts leave its keys alone.
+    input_id: Option<egui::Id>,
     /// The conversation being continued.
     pub session: Option<String>,
     running: Option<Running>,
@@ -355,6 +357,7 @@ impl Default for Assistant {
             retry: None,
             answered: false,
             input: String::new(),
+            input_id: None,
             session: None,
             running: None,
             last_note: None,
@@ -1416,6 +1419,13 @@ fn api_settings(a: &mut Assistant, ui: &mut egui::Ui) {
     }
 }
 
+/// Whether the message box has the keyboard. The window's shortcuts skip their key presses then: the box is a plain
+/// text field the shortcut runtime does not see as typing, so Backspace and Delete deleted layers and letters picked
+/// tools while a message was typed.
+pub(crate) fn typing_in_box(app: &crate::PhotocraftApp, ctx: &egui::Context) -> bool {
+    app.assistant_open && app.assistant.input_id.is_some_and(|id| ctx.memory(|m| m.has_focus(id)))
+}
+
 /// The pane's contents (inside the task pane frame).
 /// Window > Claude: the pane at the reading-end side of the window, beside the dock.
 pub fn side_pane(app: &mut crate::PhotocraftApp, ui: &mut egui::Ui) {
@@ -1565,6 +1575,7 @@ pub fn pane(app: &mut crate::PhotocraftApp, ui: &mut egui::Ui) {
         // The box stays editable while the assistant works: a disabled box drops the keyboard
         // focus, and the keys typed next went to the document and the app's shortcuts instead.
         let resp = egui::ScrollArea::vertical().id_salt("assistant_input_box").max_height(160.0).show(ui, |ui| ui.add(edit)).inner;
+        a.input_id = Some(resp.id);
         let enter = resp.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter) && !i.modifiers.shift);
         if enter {
             // Enter sends; Shift+Enter is a new line. Drop the newline the key typed.

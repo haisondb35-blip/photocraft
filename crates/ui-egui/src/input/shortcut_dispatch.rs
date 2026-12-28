@@ -1111,6 +1111,10 @@ pub(crate) fn run_fired(app: &mut PhotocraftApp, ctx: &egui::Context, fired: &[F
         ctx.request_repaint();
     }
     for f in fired {
+        // The assistant's message box keeps the keys typed in it.
+        if f.source == FireSource::Key && f.phase == FirePhase::Press && crate::assistant::typing_in_box(app, ctx) {
+            continue;
+        }
         if f.target.is_some() || held_by_canvas(app, f) {
             continue;
         }
