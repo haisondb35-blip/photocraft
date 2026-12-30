@@ -64,11 +64,17 @@ pub(super) fn with_clipped_adjustments(doc: &Document) -> Option<(Document, Vec<
 /// clipped adjustment layers, when such layers give the same result; 0 otherwise.
 fn movable(l: &Layer, doc: &Document) -> usize {
     let LayerContent::Smart(sm) = &l.content else { return 0 };
-    // A filter mask, a clipped object, layer effects or Blend If would mix the result differently.
+    // A filter mask that hides anything (an all-white one with no tiles is the default and changes nothing), a clipped object, layer effects or Blend If would mix the result differently.
     let effects = l.effects.enabled && l.effects.items.iter().any(|e| e.enabled());
     // Inside a frame, a layer inserted beside it would clip to the frame instead.
     let in_frame = doc.insertion_path(l.id) != doc.path_of(l.id);
-    if !sm.filters_enabled || sm.filter_mask.is_some() || l.clipped || effects || l.blend_if != photocraft_doc::BlendIf::default() || in_frame {
+    if !sm.filters_enabled
+        || sm.filter_mask.as_ref().is_some_and(|m| m.surface.tile_count() != 0 || m.surface.default_pixel().first() != Some(&1.0))
+        || l.clipped
+        || effects
+        || l.blend_if != photocraft_doc::BlendIf::default()
+        || in_frame
+    {
         return 0;
     }
     sm.smart_filters.iter().rev().take_while(|f| writes_as_layer(f) && adjustment(f, doc).is_some()).count()
